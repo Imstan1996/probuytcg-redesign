@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROBUYTCG | Trading Card Games | UK</title>
+<style>
+  /* ─── RESET & BASE ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #e63946;
+    --gold: #ffd60a;
+    --blue: #0077b6;
+    --dark: #0a0a0f;
+    --dark2: #12121a;
+    --dark3: #1a1a2e;
+    --card-bg: #16213e;
+    --text: #f0f0f0;
+    --muted: #8899aa;
+    --glow-red: 0 0 20px rgba(230,57,70,0.6);
+    --glow-gold: 0 0 20px rgba(255,214,10,0.6);
+    --glow-blue: 0 0 20px rgba(0,119,182,0.6);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  a { text-decoration: none; color: inherit; }
+  img { display: block; }
+
+  /* ─── TICKER ─── */
+  .ticker-wrap {
+    background: var(--red);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 10px 0;
+    position: relative;
+    z-index: 100;
+  }
+  .ticker-content {
+    display: inline-block;
+    animation: ticker 30s linear infinite;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .ticker-content span { margin: 0 3rem; }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    transition: box-shadow 0.3s;
+  }
+  header.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+  .logo img {
+    height: 40px;
+    filter: brightness(1.2);
+  }
+  nav {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  nav a {
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-radius: 6px;
+    transition: all 0.2s;
+    position: relative;
+  }
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: var(--red);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  nav a:hover { color: var(--text); }
+  nav a:hover::after { width: 60%; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .btn-cart {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--glow-red);
+  }
+  .btn-cart:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(230,57,70,0.8); }
+  .search-icon {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .search-icon:hover { background: rgba(255,255,255,0.12); }
+  .search-icon svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    height: 90vh;
+    min-height: 550px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .hero-slides {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    transform: scale(1.05);
+    transition: opacity 1.2s ease, transform 8s ease;
+  }
+  .hero-slide.active { opacity: 1; transform: scale(1); }
+  .hero-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      rgba(10,10,15,0.92) 0%,
+      rgba(10,10,15,0.65) 50%,
+      rgba(10,10,15,0.2) 100%
+    );
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 6rem;
+    max-width: 700px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(230,57,70,0.15);
+    border: 1px solid rgba(230,57,70,0.4);
+    color: var(--red);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; transform: scale(1); } 50% { opacity:0.5; transform: scale(1.5); } }
+  .hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 .accent { color: var(--gold); text-shadow: var(--glow-gold); }
+  .hero-sub {
+    margin-top: 1.2rem;
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.6;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    transition: all 0.25s;
+    box-shadow: var(--glow-red);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(230,57,70,0.9); }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: var(--text);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.25s;
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.04);
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.08); transform: translateY(-3px); }
+  .hero-dots {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 6rem;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+  }
+  .hero-dot {
+    width: 8px; height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .hero-dot.active { width: 28px; background: var(--red); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── CATEGORIES ─── */
+  .section-header {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+  }
+  .section-label {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.8rem;
+  }
+  .section-header h2 {
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .section-header p {
+    color: var(--muted);
+    margin-top: 0.8rem;
+    font-size: 1rem;
+  }
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    padding: 0 3rem 5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .cat-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    cursor: pointer;
+    group: true;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease;
+  }
+  .cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .cat-card:hover img { transform: scale(1.08); }
+  .cat-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0,0,0,0.9) 0%,
+      rgba(0,0,0,0.4) 50%,
+      rgba(0,0,0,0.05) 100%
+    );
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.8rem;
+    transition: all 0.3s;
+  }
+  .cat-card:hover .cat-overlay { background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.1) 100%); }
+  .cat-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+    transform: translateY(4px);
+    transition: transform 0.3s;
+  }
+  .cat-card:hover .cat-tag { transform: translateY(0); }
+  .cat-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .cat-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--red);
+    margin-top: 0.8rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s 0.05s;
+  }
+  .cat-card:hover .cat-cta { opacity: 1; transform: translateY(0); }
+  .cat-cta svg { width: 14px; height: 14px; transition: transform 0.2s; }
+  .cat-cta:hover svg { transform: translateX(4px); }
+
+  /* ─── GLOW BORDER ─── */
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: inset 0 0 0 2px var(--red);
+  }
+  .cat-card:hover::before { opacity: 1; }
+
+  /* ─── PRODUCTS ─── */
+  .products-section {
+    background: var(--dark2);
+    padding: 5rem 3rem;
+  }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 2.5rem auto 0;
+  }
+  .prod-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+  .prod-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(230,57,70,0.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), var(--glow-red);
+  }
+  .prod-img {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1/1;
+    background: #0d1b2a;
+  }
+  .prod-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .prod-card:hover .prod-img img { transform: scale(1.08); }
+  .sold-out-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(230,57,70,0.9);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+  }
+  .prod-body { padding: 1.2rem; }
+  .prod-brand {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .prod-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+  }
+  .prod-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .prod-price { font-size: 1rem; font-weight: 800; color: var(--gold); }
+  .btn-view {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(230,57,70,0.4);
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .btn-view:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* ─── STATS ─── */
+  .stats-section {
+    background: var(--dark3);
+    padding: 5rem 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-item { text-align: center; }
+  .stat-number {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--red);
+    display: block;
+    text-shadow: var(--glow-red);
+    letter-spacing: -0.03em;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ─── NEWSLETTER ─── */
+  .newsletter {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 6rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .newsletter::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(230,57,70,0.12) 0%, transparent 70%);
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .newsletter h2 { font-size: 2.2rem; font-weight: 900; margin-bottom: 0.8rem; }
+  .newsletter p { color: var(--muted); margin-bottom: 2.5rem; font-size: 1rem; }
+  .newsletter-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .newsletter-form input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    color: var(--text);
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .newsletter-form input::placeholder { color: var(--muted); }
+  .newsletter-form input:focus { border-color: var(--red); }
+  .newsletter-form button {
+    background: var(--red);
+    border: none;
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: var(--glow-red);
+  }
+  .newsletter-form button:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(230,57,70,0.8); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 4rem 3rem 2rem;
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, 1fr);
+    gap: 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .footer-brand img { height: 36px; margin-bottom: 1.2rem; }
+  .footer-brand p { color: var(--muted); font-size: 0.875rem; line-height: 1.7; max-width: 260px; }
+  .footer-col h4 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.6rem; }
+  .footer-col a { color: var(--muted); font-size: 0.875rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--red); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── FLOATING PARTICLES ─── */
+  #particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float-up linear infinite;
+    opacity: 0;
+  }
+  @keyframes float-up {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.2; }
+    100% { transform: translateY(-20px) scale(1.2); opacity: 0; }
+  }
+
+  /* ─── MOBILE NAV TOGGLE ─── */
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    padding: 4px;
+  }
+  @media (max-width: 1024px) {
+    nav { display: none; }
+    .menu-toggle { display: block; }
+  }
+  @media (max-width: 768px) {
+    .categories { grid-template-columns: repeat(2,1fr); padding: 0 1.5rem 3rem; }
+    .hero-content { padding: 0 2rem; }
+    .hero-dots { left: 2rem; }
+    footer { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+    .stats-section { gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-label="Announcements">
+  <div class="ticker-content">
+    <span>🃏 UK's Premier TCG Retailer</span>
+    <span>⚡ Pokémon TCG · One Piece TCG · Magic: The Gathering · Yu-Gi-Oh!</span>
+    <span>📦 Fast UK Shipping</span>
+    <span>🔥 New Sets Available Now</span>
+    <span>✨ Disney Lorcana · Gundam TCG · Weiss Schwarz</span>
+    <span>🃏 UK's Premier TCG Retailer</span>
+    <span>⚡ Pokémon TCG · One Piece TCG · Magic: The Gathering · Yu-Gi-Oh!</span>
+    <span>📦 Fast UK Shipping</span>
+    <span>🔥 New Sets Available Now</span>
+    <span>✨ Disney Lorcana · Gundam TCG · Weiss Schwarz</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="site-header">
+  <a href="https://probuytcg.co.uk/" class="logo">
+    <img src="https://probuytcg.co.uk/cdn/shop/files/logo_3_W_300x.png?v=1702988938" alt="PROBUYTCG">
+  </a>
+
+  <nav aria-label="Main navigation">
+    <a href="https://probuytcg.co.uk/collections/pokemon">Pokémon</a>
+    <a href="https://probuytcg.co.uk/collections/one-piece-tcg">One Piece</a>
+    <a href="https://probuytcg.co.uk/collections/magic-the-gathering">Magic</a>
+    <a href="https://probuytcg.co.uk/collections/yu-gi-oh-tcg-cards">Yu-Gi-Oh</a>
+    <a href="https://probuytcg.co.uk/collections/disney-lorcana">Lorcana</a>
+    <a href="https://probuytcg.co.uk/collections/gundam">Gundam</a>
+    <a href="https://probuytcg.co.uk/collections/pre-orders">Pre-Orders</a>
+    <a href="https://probuytcg.co.uk/collections/tcg-accessories">Accessories</a>
+  </nav>
+
+  <div class="header-actions">
+    <div class="search-icon" title="Search" onclick="window.location.href='https://probuytcg.co.uk/search'">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+    </div>
+    <a href="https://probuytcg.co.uk/cart" class="btn-cart">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Cart
+    </a>
+    <button class="menu-toggle" onclick="document.getElementById('mobile-nav').classList.toggle('open')" aria-label="Menu">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" aria-label="Featured collections">
+  <div id="particles"></div>
+
+  <div class="hero-slides">
+    <div class="hero-slide active" style="background-image:url('https://probuytcg.co.uk/cdn/shop/files/banner_1.png?v=1742818459')"></div>
+    <div class="hero-slide" style="background-image:url('https://probuytcg.co.uk/cdn/shop/collections/RevisionPackCards_5a6d383a-1806-46a4-a3c7-83be6b7a8c8a.jpg?v=1742818890')"></div>
+    <div class="hero-slide" style="background-image:url('https://probuytcg.co.uk/cdn/shop/collections/w8vYfAiKdO.jpg?v=1742818881')"></div>
+  </div>
+
+  <div class="hero-content" id="hero-content">
+    <div class="hero-badge">New Releases Available</div>
+    <h1 id="hero-title">POKÉMON TCG<br><span class="accent">COLLECTION</span></h1>
+    <p class="hero-sub" id="hero-sub">Booster boxes, Elite Trainer Boxes, bundles and more from the world's favourite trading card game.</p>
+    <div class="hero-actions">
+      <a href="https://probuytcg.co.uk/collections/pokemon" class="btn-primary" id="hero-cta">
+        Shop Now
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="https://probuytcg.co.uk/collections/pre-orders" class="btn-outline">View Pre-Orders</a>
+    </div>
+  </div>
+
+  <div class="hero-dots" id="hero-dots">
+    <div class="hero-dot active" data-slide="0"></div>
+    <div class="hero-dot" data-slide="1"></div>
+    <div class="hero-dot" data-slide="2"></div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<div class="section-header reveal">
+  <span class="section-label">Browse by Game</span>
+  <h2>Shop Collections</h2>
+  <p>From Pokémon to One Piece — find every TCG under one roof.</p>
+</div>
+
+<div class="categories">
+  <a href="https://probuytcg.co.uk/collections/pokemon" class="cat-card reveal reveal-delay-1">
+    <img src="https://probuytcg.co.uk/cdn/shop/collections/RevisionPackCards.jpg?v=1742818872" alt="Pokémon TCG" loading="lazy">
+    <div class="cat-overlay">
+      <div class="cat-tag">Trading Card Game</div>
+      <div class="cat-title">Pokémon TCG</div>
+      <div class="cat-cta">
+        View Collection
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <a href="https://probuytcg.co.uk/collections/one-piece-tcg" class="cat-card reveal reveal-delay-2">
+    <img src="https://probuytcg.co.uk/cdn/shop/collections/RevisionPackCards_5a6d383a-1806-46a4-a3c7-83be6b7a8c8a.jpg?v=1742818890" alt="One Piece TCG" loading="lazy">
+    <div class="cat-overlay">
+      <div class="cat-tag">Trading Card Game</div>
+      <div class="cat-title">One Piece TCG</div>
+      <div class="cat-cta">
+        View Collection
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <a href="https://probuytcg.co.uk/collections/magic-the-gathering" class="cat-card reveal reveal-delay-3">
+    <img src="https://probuytcg.co.uk/cdn/shop/collections/w8vYfAiKdO.jpg?v=1742818881" alt="Magic: The Gathering" loading="lazy">
+    <div class="cat-overlay">
+      <div class="cat-tag">Trading Card Game</div>
+      <div class="cat-title">Magic: The Gathering</div>
+      <div class="cat-cta">
+        View Collection
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </a>
+
+  <a href="https://probuytcg.co.uk/collections/yu-gi-oh-tcg-cards" class="cat-card reveal reveal-delay-4">
+    <img src="https://probuytcg.co.uk/cdn/shop/files/s-l1600-2023-12-19T134758.101.jpg?v=1702993714" alt="Yu-Gi-Oh TCG" loading="lazy">
+    <div class="cat-overlay">
+      <div class="cat-tag">Trading Card Game</div>
+      <div class="cat-title">Yu-Gi-Oh TCG</div>
+      <div class="cat-cta">
+        View Collection
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+  </a>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<section class="products-section">
+  <div class="section-header reveal" style="padding-top:0">
+    <span class="section-label">Latest Stock</span>
+    <h2>Featured Products</h2>
+    <p>Sealed cases, booster boxes and collector sets.</p>
+  </div>
+
+  <div class="products-grid">
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-ascended-heroes-booster-bundle-box-case-25-boxes" class="prod-card reveal reveal-delay-1">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/POK1010311114_1_fff196f6-41d2-4125-8aed-e7e5dc619880.webp?v=1777026823" alt="Mega Evolution Ascended Heroes" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Ascended Heroes — Booster Bundle Box Case (25 Boxes)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-ascended-heroes-elite-trainer-box-case-10x-etb" class="prod-card reveal reveal-delay-2">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/s-l1600_33.webp?v=1771598744" alt="Mega Evolution Ascended Heroes ETB" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Ascended Heroes — Elite Trainer Box Case (10x ETB)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-chaos-rising-elite-trainer-box-case-10x-etb" class="prod-card reveal reveal-delay-3">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/s-l500.jpg?v=1779453249" alt="Chaos Rising ETB" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Chaos Rising — Elite Trainer Box Case (10x ETB)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-phantasmal-flames-elite-trainer-box-case-pre-order" class="prod-card reveal reveal-delay-4">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/s-l1600_35.webp?v=1763071405" alt="Phantasmal Flames ETB" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Phantasmal Flames Elite Trainer Box Case (Pre-Order)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-prismatic-evolutions-premium-figure-collection-6-boxes" class="prod-card reveal">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/BeFunky-collage_48.jpg?v=1760798494" alt="Prismatic Evolutions Premium" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Prismatic Evolutions — Premium Figure Collection (6 Boxes)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/products/pokemon-tcg-scarlet-violet-prismatic-evolutions-elite-trainer-box" class="prod-card reveal reveal-delay-1">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/81DG4MWqGAL._AC_SL1500_1024x1024.jpg?v=1736857591" alt="Prismatic Evolutions ETB" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Scarlet & Violet — Prismatic Evolutions Elite Trainer Box</div>
+        <div class="prod-footer">
+          <span class="prod-price">£99.99</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-gardevoir-elite-trainer-box-case-10-boxes-sealed-copy" class="prod-card reveal reveal-delay-2">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/s-l1600_20.webp?v=1760275168" alt="Lucario ETB Case" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Lucario Elite Trainer Box Case 10 Boxes (Sealed)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="https://probuytcg.co.uk/collections/pokemon/products/pokemon-tcg-mega-evolution-gardevoir-elite-trainer-box-case-10-boxes-sealed" class="prod-card reveal reveal-delay-3">
+      <div class="prod-img">
+        <img src="https://probuytcg.co.uk/cdn/shop/files/s-l1600_19.webp?v=1760275131" alt="Gardevoir ETB Case" loading="lazy">
+        <div class="sold-out-badge">Sold Out</div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-brand">Pokémon TCG</div>
+        <div class="prod-name">Mega Evolution Gardevoir Elite Trainer Box Case 10 Boxes (Sealed)</div>
+        <div class="prod-footer">
+          <span class="prod-price">—</span>
+          <span class="btn-view">View</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <div style="text-align:center; margin-top:3rem;">
+    <a href="https://probuytcg.co.uk/collections/pokemon" class="btn-primary reveal">
+      View All Products
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stat-item reveal">
+    <span class="stat-number" data-target="8">0</span>
+    <div class="stat-label">TCG Brands</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <span class="stat-number" data-target="500">0</span>
+    <div class="stat-label">Products Listed</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <span class="stat-number" data-target="10000">0</span>
+    <div class="stat-label">Happy Customers</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <span class="stat-number" data-target="5">0</span>
+    <div class="stat-label">Years Trading</div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="reveal">
+    <div class="section-label">Stay in the Loop</div>
+    <h2>Never Miss a Drop</h2>
+    <p>New sets, restocks and exclusive deals — straight to your inbox.</p>
+    <form class="newsletter-form" onsubmit="handleSubscribe(event)">
+      <input type="email" placeholder="Your email address" required>
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <img src="https://probuytcg.co.uk/cdn/shop/files/logo_3_W_300x.png?v=1702988938" alt="PROBUYTCG">
+    <p>UK's premier multi-channel trading card game retailer. Pokémon, One Piece, Magic, Yu-Gi-Oh and more.</p>
+  </div>
+
+  <div class="footer-col">
+    <h4>Shop</h4>
+    <ul>
+      <li><a href="https://probuytcg.co.uk/collections/pokemon">Pokémon TCG</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/one-piece-tcg">One Piece TCG</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/magic-the-gathering">Magic: The Gathering</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/yu-gi-oh-tcg-cards">Yu-Gi-Oh TCG</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/disney-lorcana">Disney Lorcana</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/gundam">Gundam TCG</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/pre-orders">Pre-Orders</a></li>
+    </ul>
+  </div>
+
+  <div class="footer-col">
+    <h4>Info</h4>
+    <ul>
+      <li><a href="https://probuytcg.co.uk/pages/contact-us">Contact Us</a></li>
+      <li><a href="https://probuytcg.co.uk/policies/refund-policy">Refund Policy</a></li>
+      <li><a href="https://probuytcg.co.uk/policies/shipping-policy">Shipping Policy</a></li>
+      <li><a href="https://probuytcg.co.uk/policies/privacy-policy">Privacy Policy</a></li>
+      <li><a href="https://probuytcg.co.uk/policies/terms-of-service">Terms of Service</a></li>
+    </ul>
+  </div>
+
+  <div class="footer-col">
+    <h4>Other Games</h4>
+    <ul>
+      <li><a href="https://probuytcg.co.uk/collections/weiss-schwarz">Weiss Schwarz</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/digimon">Digimon</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/riftbound">Riftbound</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/universus-ccg">Universus CCG</a></li>
+      <li><a href="https://probuytcg.co.uk/collections/tcg-accessories">TCG Accessories</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <span>© 2026 PROBUYTCG. All rights reserved.</span>
+  <span>Multi-Channel eCommerce Retailer · United Kingdom</span>
+</div>
+
+<script>
+// ─── HERO SLIDESHOW ───
+const slides = document.querySelectorAll('.hero-slide');
+const dots   = document.querySelectorAll('.hero-dot');
+const titles = ['POKÉMON TCG<br><span class="accent">COLLECTION</span>','ONE PIECE<br><span class="accent">TCG COLLECTION</span>','MAGIC:<br><span class="accent">THE GATHERING</span>'];
+const subs   = [
+  'Booster boxes, Elite Trainer Boxes, bundles and more from the world\'s favourite trading card game.',
+  'Discover the world of One Piece Card Game — starter decks, booster boxes and collector sets.',
+  'From draft boosters to Commander decks — explore the full Magic: The Gathering range.'
+];
+const hrefs  = [
+  'https://probuytcg.co.uk/collections/pokemon',
+  'https://probuytcg.co.uk/collections/one-piece-tcg',
+  'https://probuytcg.co.uk/collections/magic-the-gathering'
+];
+let current = 0, autoplay;
+
+function goSlide(idx) {
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = idx;
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+  const titleEl = document.getElementById('hero-title');
+  const subEl   = document.getElementById('hero-sub');
+  const ctaEl   = document.getElementById('hero-cta');
+  titleEl.style.opacity = '0'; subEl.style.opacity = '0';
+  setTimeout(() => {
+    titleEl.innerHTML = titles[current];
+    subEl.textContent = subs[current];
+    ctaEl.href = hrefs[current];
+    titleEl.style.opacity = '1'; subEl.style.opacity = '1';
+  }, 400);
+}
+
+titleEl_style_transition: {
+  const t = document.getElementById('hero-title');
+  const s = document.getElementById('hero-sub');
+  if (t) { t.style.transition = 'opacity 0.4s'; s.style.transition = 'opacity 0.4s'; }
+}
+
+dots.forEach(d => d.addEventListener('click', () => {
+  clearInterval(autoplay);
+  goSlide(+d.dataset.slide);
+  autoplay = setInterval(() => goSlide((current + 1) % slides.length), 5000);
+}));
+autoplay = setInterval(() => goSlide((current + 1) % slides.length), 5000);
+
+// ─── HEADER SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('site-header').classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// ─── PARTICLES ───
+function createParticles() {
+  const container = document.getElementById('particles');
+  if (!container) return;
+  const colors = ['rgba(230,57,70,0.7)','rgba(255,214,10,0.5)','rgba(0,119,182,0.5)','rgba(255,255,255,0.3)'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 5 + 2;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*12+8}s;
+      animation-delay:${Math.random()*8}s;
+    `;
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ─── SCROLL REVEAL ───
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target) {
+  const duration = 2000;
+  const start = performance.now();
+  const step = ts => {
+    const progress = Math.min((ts - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = target >= 1000 ? Math.floor(eased * target).toLocaleString() + '+' : Math.floor(eased * target);
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const statObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = +e.target.dataset.target;
+      animateCounter(e.target, target);
+      statObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.stat-number').forEach(el => statObserver.observe(el));
+
+// ─── 3D CARD TILT ───
+document.querySelectorAll('.cat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    const rx = -(y / rect.height) * 8;
+    const ry = (x / rect.width) * 8;
+    card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.5s ease';
+    setTimeout(() => card.style.transition = 'transform 0.1s ease', 500);
+  });
+});
+
+// ─── NEWSLETTER ───
+function handleSubscribe(e) {
+  e.preventDefault();
+  window.location.href = 'https://probuytcg.co.uk/';
+}
+</script>
+</body>
+</html>
